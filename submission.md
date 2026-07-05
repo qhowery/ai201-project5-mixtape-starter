@@ -231,3 +231,28 @@ Milestone 2 adjustment:
     - all songs are returned,
     - song order is preserved,
     - empty playlists still return an empty list.
+
+### Issue #1: My listening streak keeps resetting on Sunday
+1. Issue number and title
+  - Issue #1: My listening streak keeps resetting on Sunday
+2. How I reproduced it
+  - I ran `tests/test_streaks.py::test_streak_increments_on_sunday`.
+  - The test sets one listen on Saturday (`2024-06-15`) and the next on Sunday (`2024-06-16`) for the same user.
+  - The streak stayed at `1` instead of increasing to `2`.
+3. How I found the root cause
+  - I followed the route-to-service path from `POST /songs/<song_id>/listen` in `routes/songs.py` to `record_listening_event()` and then `update_listening_streak()` in `services/streak_service.py`.
+  - I compared the Sunday reproduction case against the consecutive-day branch in `update_listening_streak()`.
+  - The specific clue was the condition `days_since_last == 1 and today.weekday() != 6`, which means the code refuses to increment on Sundays even when the listen is exactly one day after Saturday.
+4. The root cause
+  - The streak logic had an unnecessary Sunday-specific guard.
+  - After correctly computing that the user listened on a consecutive calendar day, the code still checked `today.weekday() != 6` before incrementing.
+  - Since Python returns `6` for Sunday, any Saturday-to-Sunday streak was forced into the reset branch instead of the increment branch.
+5. Your fix and side-effect check
+  - I removed the `today.weekday() != 6` condition so any consecutive day increments the streak.
+  - This fixes the reproduced bug because the actual rule is based on date continuity, not weekday name.
+  - I verified side effects by running the full `tests/test_streaks.py` file, which confirmed:
+    - new users still start at 1,
+    - same-day listens still do not double count,
+    - normal consecutive days still increment,
+    - skipped days still reset,
+    - Saturday to Sunday now increments correctly.
