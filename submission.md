@@ -144,8 +144,8 @@ Planned first three to tackle:
 3. `notification_service.py` (issue #4)
 
 Why this order:
-- These three already have focused failing tests in `tests/`, enabling fast red/green verification.
-- Fixing test-covered bugs first should reduce regression risk before handling less-tested issues (#2 and #4).
+- Issues #5 and #1 already had focused failing tests in `tests/`, enabling fast red/green verification.
+- Issue #4 was still a good third choice because it reproduced cleanly in an isolated in-memory scenario and could be covered with a targeted regression test once fixed.
 
 Milestone 2 adjustment:
 - I attempted to reproduce issue #3 (`search_service.py`) first using the provided focused test for multi-tag songs, but it passed in this environment.
@@ -256,3 +256,26 @@ Milestone 2 adjustment:
     - normal consecutive days still increment,
     - skipped days still reset,
     - Saturday to Sunday now increments correctly.
+
+### Issue #4: I got notified when a friend added my song to a playlist but not when they rated it
+1. Issue number and title
+  - Issue #4: I got notified when a friend added my song to a playlist but not when they rated it
+2. How I reproduced it
+  - I created an in-memory app/database with two users.
+  - One user shared a song.
+  - The other user rated that song by calling `rate_song(friend.id, song.id, 5)`.
+  - The rating was saved, but querying `Notification` for the original sharer returned zero rows.
+3. How I found the root cause
+  - I followed the route-to-service path from `POST /songs/<song_id>/rate` in `routes/songs.py` to `rate_song()` in `services/notification_service.py`.
+  - Then I compared it to the existing working notification path from `POST /playlists/<playlist_id>/songs` in `routes/playlists.py` to `add_to_playlist()` in the same service file.
+  - The specific confirmation was that `add_to_playlist()` calls `create_notification()` after mutating state, while `rate_song()` commits the rating and returns without any notification step.
+4. The root cause
+  - `rate_song()` persisted the `Rating` record but never created a `Notification` for the original sharer.
+  - The route and model wiring were fine; the missing behavior was a missing call to `create_notification()` after a successful rating when the rater is someone other than the sharer.
+5. Your fix and side-effect check
+  - I added a post-commit notification step in `rate_song()` that creates a `song_rated` notification for the song's sharer when `song.shared_by != user_id`.
+  - I kept the fix targeted to the rating path and reused the existing `create_notification()` helper instead of restructuring the module.
+  - I verified side effects with a focused `tests/test_notifications.py` file that checks:
+    - a friend rating a shared song creates exactly one notification for the sharer,
+    - a user rating their own shared song does not notify themselves.
+  - While attempting a broader regression check in `add_to_playlist()`, I uncovered a separate existing defect related to required `playlist_entries` fields. I did not fold that unrelated issue into this fix.
