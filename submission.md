@@ -297,3 +297,9 @@ Milestone 2 adjustment:
     - a friend rating a shared song creates exactly one notification for the sharer,
     - a user rating their own shared song does not notify themselves.
   - While attempting a broader regression check in `add_to_playlist()`, I uncovered a separate existing defect related to required `playlist_entries` fields. I did not fold that unrelated issue into this fix.
+
+## Commit History Screenshot
+![Commit history screenshot](images/commit-history-screenshot.png)
+
+## Commit History Screenshot
+![Commit history screenshot](images/commit-history-screenshot.png)
