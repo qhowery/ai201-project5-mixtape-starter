@@ -1,5 +1,23 @@
 # Project 5 - Mixtape Bug Hunt Submission
 
+## AI Usage
+
+I used AI as a debugging copilot for navigation, tracing, and verification, not as a blind bug finder.
+
+How I used AI during the project:
+- Codebase orientation (Milestone 1): I used AI-assisted summaries to map responsibilities across `app.py`, `models.py`, `routes/`, and `services/`, then I manually verified each route-to-service call chain in source.
+- Reproduction planning (Milestone 2): I used AI to help structure reproducible checks from narrow tests and controlled in-memory setups so each bug could be triggered before editing code.
+- Root-cause investigation (Milestone 3): After locating suspicious functions myself, I used AI to reason through edge conditions and compare similar code paths (for example, the playlist notification path vs. rating path).
+- Regression validation: I used AI to suggest focused side-effect checks around each fix (boundary and nearby behavior), then confirmed outcomes by running tests directly.
+
+Where I verified independently or adjusted course:
+- Search duplicates (Issue #3) did not reproduce in this environment even with the provided focused test; I did not force a speculative fix and switched to Issue #4 per milestone instructions.
+- A broader notification regression attempt surfaced a separate existing defect in `add_to_playlist()` related to `playlist_entries` required fields; I did not bundle that unrelated issue into the rating-notification fix.
+- All final bug fixes were validated with executable tests and committed separately.
+
+What AI did not replace:
+- I still traced call chains manually in code, reproduced bugs with concrete inputs, made targeted edits, and verified behavior post-fix with test runs.
+
 ## Milestone 1: Fork, Setup, and Orientation
 
 ### Environment + Branch Checkpoint
