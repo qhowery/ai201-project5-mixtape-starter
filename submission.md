@@ -300,6 +300,3 @@ Milestone 2 adjustment:
 
 ## Commit History Screenshot
 ![Commit history screenshot](images/commit-history-screenshot.png)
-
-## Commit History Screenshot
-![Commit history screenshot](images/commit-history-screenshot.png)
